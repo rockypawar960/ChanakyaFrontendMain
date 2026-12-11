@@ -46,16 +46,19 @@ const Assessment: React.FC = () => {
     setSubmitting(true)
     setError('')
     try {
-      const res = await userService.submitAssessment(answers)
-      // Extract assessmentId from response (res.data or res.data.assessmentId)
-      const assessmentId = res.data?.assessmentId || res.data
+        const res: any = await userService.submitAssessment(answers)
+        console.log('SUBMIT RESPONSE:', JSON.stringify(res?.data ?? res, null, 2))
 
-      if (assessmentId) {
-        // ✅ Redirect to recommendations with the dynamic ID
-        navigate(`/user/recommendations/assessment/${assessmentId}`)
-      } else {
-        throw new Error("Assessment ID not found in response")
-      }
+        const assessmentId =
+          res?.data?.assessmentId ??
+          res?.data?.data?.assessmentId ??
+          res?.assessmentId
+
+        if (typeof assessmentId !== 'number' && typeof assessmentId !== 'string') {
+          throw new Error('Assessment ID not found in response')
+        }
+
+  navigate(`/user/recommendations/assessment/${assessmentId}`)
     } catch (err) {
       setError('Failed to process results. Please try again.')
       console.error(err)
